@@ -27,7 +27,8 @@
     "./issue-tracker": "./dist/issue-tracker/index.js",
     "./triage": "./dist/triage/index.js",
     "./processes": "./dist/processes/index.js",
-    "./scaffolding": "./dist/scaffolding/index.js"
+    "./scaffolding": "./dist/scaffolding/index.js",
+    "./client-site-kit": "./dist/client-site-kit/index.js"
   },
   "bin": {
     "qorrol": "./bin/qorrol"
@@ -47,11 +48,16 @@
     "node": ">=18.0.0"
   },
   "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "11.16.0",
-      "onFail": "download"
-    }
+    "packageManager": [
+      {
+        "name": "pnpm",
+        "version": "11.16.0",
+        "onFail": "download"
+      },
+      {
+        "name": "npm"
+      }
+    ]
   },
   "dependencies": {
     "chalk": "^5.6.0",
@@ -59,13 +65,17 @@
     "fs-extra": "^11.3.1",
     "jsonc-parser": "^3.3.1",
     "ora": "^8.2.0",
+    "pngjs": "^7.0.0",
+    "qrcode-generator": "2.0.4",
     "simple-git": "^3.28.0",
     "validate-npm-package-name": "^6.0.2"
   },
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^24.3.0",
+    "@types/pngjs": "^6.0.5",
     "@types/validate-npm-package-name": "^4.0.2",
+    "jsqr": "1.4.0",
     "tsx": "^4.19.4",
     "typescript": "^5.9.2"
   }
