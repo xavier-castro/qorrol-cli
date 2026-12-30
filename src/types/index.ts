@@ -4,12 +4,15 @@ export interface Template {
   repo: string;
   branch?: string;
   category?: string;
+  generator?: string;
 }
 
 export interface CreateOptions {
   name?: string;
   json?: boolean;
   dryRun?: boolean;
+  modules?: string;
+  config?: string;
 }
 
 export interface ProjectConfig {

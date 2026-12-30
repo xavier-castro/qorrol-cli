@@ -26,6 +26,15 @@ const DEFAULT_TEMPLATES: readonly Template[] = [
     branch: "main",
     category: "Marketing",
   },
+  {
+    name: "client-site-kit",
+    description:
+      "A client site starter with independent modules, setup checklist, and offline Square, notification, report, and QR helpers",
+    repo: "https://github.com/xavier-castro/qorrol-client-site-kit.git",
+    branch: "main",
+    category: "Client sites",
+    generator: "client-site-kit",
+  },
 ];
 
 function assertUnique(templates: readonly Template[]): void {
