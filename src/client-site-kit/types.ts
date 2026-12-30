@@ -298,6 +298,25 @@ export interface BookingsMetrics {
   confirmedReservations: MetricValue;
 }
 
+export interface SearchMetrics {
+  clicks: MetricValue;
+  impressions: MetricValue;
+  ctr: MetricValue;
+  averagePosition: MetricValue;
+}
+
+export interface SiteActivityMetrics {
+  pageViews: MetricValue;
+  visitorDays: MetricValue;
+  pricingClicks: MetricValue;
+}
+
+export interface HealthMetrics {
+  requests: MetricValue;
+  cacheHitRate: MetricValue;
+  serverErrors: MetricValue;
+}
+
 export type ReportPeriod =
   | string
   | {
@@ -311,6 +330,9 @@ export interface ReportInput {
   generatedAt?: string;
   submissions?: Partial<SubmissionsMetrics>;
   bookings?: Partial<BookingsMetrics>;
+  search?: Partial<SearchMetrics>;
+  siteActivity?: Partial<SiteActivityMetrics>;
+  health?: Partial<HealthMetrics>;
 }
 
 export interface NormalizedReport {
@@ -319,6 +341,9 @@ export interface NormalizedReport {
   generatedAt?: string;
   submissions: SubmissionsMetrics;
   bookings: BookingsMetrics;
+  search: SearchMetrics;
+  siteActivity: SiteActivityMetrics;
+  health: HealthMetrics;
   collectingData: boolean;
 }
 
@@ -353,6 +378,7 @@ export interface UpdateDraftInput {
   title: string;
   clientText?: string;
   privateNotes?: string;
+  nextFollowUp?: string;
   coverage: string[];
   createdAt?: string;
 }
@@ -362,6 +388,7 @@ export interface UpdateDraft {
   title: string;
   clientFacingText: string;
   privateNotes?: string;
+  nextFollowUp?: string;
   coverage: string[];
   createdAt?: string;
   status: "draft";
@@ -381,4 +408,5 @@ export interface UpdateSendRecord {
   confirmedAt: string;
   coverage: string[];
   confirmedBy?: string;
+  nextFollowUp?: string;
 }

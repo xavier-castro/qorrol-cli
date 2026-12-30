@@ -36,6 +36,9 @@ export function createUpdateDraft(input: UpdateDraftInput): UpdateDraft {
   if (input.privateNotes && input.privateNotes.trim()) {
     draft.privateNotes = input.privateNotes.trim();
   }
+  if (input.nextFollowUp && input.nextFollowUp.trim()) {
+    draft.nextFollowUp = input.nextFollowUp.trim();
+  }
   return draft;
 }
 
@@ -74,6 +77,9 @@ export function recordConfirmedSend(
   };
   if (input.confirmedBy && input.confirmedBy.trim()) {
     record.confirmedBy = input.confirmedBy.trim();
+  }
+  if (input.draft.nextFollowUp && input.draft.nextFollowUp.trim()) {
+    record.nextFollowUp = input.draft.nextFollowUp.trim();
   }
   return record;
 }

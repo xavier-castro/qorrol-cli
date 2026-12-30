@@ -57,3 +57,37 @@ test("recordConfirmedSend: requires explicit confirmation and exact coverage", (
   assert.equal(record.confirmedBy, "staff@porthaus.example");
   assert.equal(draft.status, "draft");
 });
+
+test("updates: next follow-up is optional, separate from client text, and carried on send", () => {
+  const draft = createUpdateDraft({
+    id: "update-2",
+    title: "February update",
+    clientText: "We updated the booking page.",
+    privateNotes: "PRIVATE-INTERNAL-NOTE",
+    nextFollowUp: "  Share March SEO summary  ",
+    coverage: ["booking-page"],
+  });
+  assert.equal(draft.nextFollowUp, "Share March SEO summary");
+  assert.equal(draft.clientFacingText, "We updated the booking page.");
+  assert.doesNotMatch(draft.clientFacingText, /PRIVATE-INTERNAL-NOTE/);
+  assert.doesNotMatch(draft.clientFacingText, /Share March SEO summary/);
+
+  const record = recordConfirmedSend({
+    draft,
+    confirmedAt: "2025-03-01T10:00:00.000Z",
+  });
+  assert.equal(record.nextFollowUp, "Share March SEO summary");
+
+  const draftWithoutFollowUp = createUpdateDraft({
+    id: "update-3",
+    title: "March update",
+    clientText: "No follow-up needed.",
+    coverage: ["booking-page"],
+  });
+  assert.equal("nextFollowUp" in draftWithoutFollowUp, false);
+  const recordWithoutFollowUp = recordConfirmedSend({
+    draft: draftWithoutFollowUp,
+    confirmedAt: "2025-04-01T10:00:00.000Z",
+  });
+  assert.equal("nextFollowUp" in recordWithoutFollowUp, false);
+});

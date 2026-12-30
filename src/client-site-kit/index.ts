@@ -69,4 +69,21 @@ export type {
 } from "./status.js";
 export { renderReport } from "./report.js";
 export { buildReportInvitation } from "./invitation.js";
+export {
+  auditSite,
+  createSeoChangeLogEntry,
+  compareSearchPeriods,
+} from "./seo.js";
+export type {
+  SeoCheckStatus,
+  SeoPageAudit,
+  SeoImageAudit,
+  SeoAuditInput,
+  SeoCheck,
+  SeoChangeLogInput,
+  SeoChangeLogEntry,
+  SearchPeriodMetrics,
+  SearchMetricDelta,
+  SearchPeriodComparison,
+} from "./seo.js";
 export { createUpdateDraft, recordConfirmedSend } from "./updates.js";

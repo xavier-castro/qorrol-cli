@@ -1,19 +1,25 @@
 import type {
   BookingsMetrics,
+  HealthMetrics,
   MetricValue,
   NormalizedReport,
   RenderedReport,
   ReportInput,
   ReportPeriod,
+  SearchMetrics,
+  SiteActivityMetrics,
   SubmissionsMetrics,
 } from "./types.js";
 
 export type {
   BookingsMetrics,
+  HealthMetrics,
   MetricValue,
   NormalizedReport,
   RenderedReport,
   ReportInput,
+  SearchMetrics,
+  SiteActivityMetrics,
   SubmissionsMetrics,
 };
 
@@ -58,12 +64,30 @@ export function renderReport(input: ReportInput = {}): RenderedReport {
     paidOrders: normalizeMetric(input.bookings?.paidOrders),
     confirmedReservations: normalizeMetric(input.bookings?.confirmedReservations),
   };
+  const search: SearchMetrics = {
+    clicks: normalizeMetric(input.search?.clicks),
+    impressions: normalizeMetric(input.search?.impressions),
+    ctr: normalizeMetric(input.search?.ctr),
+    averagePosition: normalizeMetric(input.search?.averagePosition),
+  };
+  const siteActivity: SiteActivityMetrics = {
+    pageViews: normalizeMetric(input.siteActivity?.pageViews),
+    visitorDays: normalizeMetric(input.siteActivity?.visitorDays),
+    pricingClicks: normalizeMetric(input.siteActivity?.pricingClicks),
+  };
+  const health: HealthMetrics = {
+    requests: normalizeMetric(input.health?.requests),
+    cacheHitRate: normalizeMetric(input.health?.cacheHitRate),
+    serverErrors: normalizeMetric(input.health?.serverErrors),
+  };
 
-  const collectingData =
-    submissions.fullInquiries === null &&
-    submissions.quickEmails === null &&
-    bookings.paidOrders === null &&
-    bookings.confirmedReservations === null;
+  const collectingData = [
+    ...Object.values(submissions),
+    ...Object.values(bookings),
+    ...Object.values(search),
+    ...Object.values(siteActivity),
+    ...Object.values(health),
+  ].every((value) => value === null);
 
   const period = normalizePeriod(input.period);
   const generatedAt =
@@ -78,6 +102,9 @@ export function renderReport(input: ReportInput = {}): RenderedReport {
     ...(generatedAt ? { generatedAt } : {}),
     submissions,
     bookings,
+    search,
+    siteActivity,
+    health,
     collectingData,
   };
 
@@ -101,6 +128,22 @@ export function renderReport(input: ReportInput = {}): RenderedReport {
   textLines.push(
     `  Confirmed reservations: ${metricText(bookings.confirmedReservations)}`,
   );
+  textLines.push("");
+  textLines.push("Search");
+  textLines.push(`  Clicks: ${metricText(search.clicks)}`);
+  textLines.push(`  Impressions: ${metricText(search.impressions)}`);
+  textLines.push(`  CTR: ${metricText(search.ctr)}`);
+  textLines.push(`  Average position: ${metricText(search.averagePosition)}`);
+  textLines.push("");
+  textLines.push("Site activity");
+  textLines.push(`  Page views: ${metricText(siteActivity.pageViews)}`);
+  textLines.push(`  Visitor days: ${metricText(siteActivity.visitorDays)}`);
+  textLines.push(`  Pricing clicks: ${metricText(siteActivity.pricingClicks)}`);
+  textLines.push("");
+  textLines.push("Health");
+  textLines.push(`  Requests: ${metricText(health.requests)}`);
+  textLines.push(`  Cache hit rate: ${metricText(health.cacheHitRate)}`);
+  textLines.push(`  Server errors: ${metricText(health.serverErrors)}`);
 
   const htmlParts: string[] = [];
   htmlParts.push("<!doctype html>");
@@ -147,6 +190,54 @@ export function renderReport(input: ReportInput = {}): RenderedReport {
   );
   htmlParts.push(
     `<tr><th>Confirmed reservations</th><td>${escapeHtml(metricText(bookings.confirmedReservations))}</td></tr>`,
+  );
+  htmlParts.push("</table>");
+  htmlParts.push("</section>");
+
+  htmlParts.push('<section data-section="search">');
+  htmlParts.push("<h2>Search</h2>");
+  htmlParts.push("<table>");
+  htmlParts.push(
+    `<tr><th>Clicks</th><td>${escapeHtml(metricText(search.clicks))}</td></tr>`,
+  );
+  htmlParts.push(
+    `<tr><th>Impressions</th><td>${escapeHtml(metricText(search.impressions))}</td></tr>`,
+  );
+  htmlParts.push(
+    `<tr><th>CTR</th><td>${escapeHtml(metricText(search.ctr))}</td></tr>`,
+  );
+  htmlParts.push(
+    `<tr><th>Average position</th><td>${escapeHtml(metricText(search.averagePosition))}</td></tr>`,
+  );
+  htmlParts.push("</table>");
+  htmlParts.push("</section>");
+
+  htmlParts.push('<section data-section="site-activity">');
+  htmlParts.push("<h2>Site activity</h2>");
+  htmlParts.push("<table>");
+  htmlParts.push(
+    `<tr><th>Page views</th><td>${escapeHtml(metricText(siteActivity.pageViews))}</td></tr>`,
+  );
+  htmlParts.push(
+    `<tr><th>Visitor days</th><td>${escapeHtml(metricText(siteActivity.visitorDays))}</td></tr>`,
+  );
+  htmlParts.push(
+    `<tr><th>Pricing clicks</th><td>${escapeHtml(metricText(siteActivity.pricingClicks))}</td></tr>`,
+  );
+  htmlParts.push("</table>");
+  htmlParts.push("</section>");
+
+  htmlParts.push('<section data-section="health">');
+  htmlParts.push("<h2>Health</h2>");
+  htmlParts.push("<table>");
+  htmlParts.push(
+    `<tr><th>Requests</th><td>${escapeHtml(metricText(health.requests))}</td></tr>`,
+  );
+  htmlParts.push(
+    `<tr><th>Cache hit rate</th><td>${escapeHtml(metricText(health.cacheHitRate))}</td></tr>`,
+  );
+  htmlParts.push(
+    `<tr><th>Server errors</th><td>${escapeHtml(metricText(health.serverErrors))}</td></tr>`,
   );
   htmlParts.push("</table>");
   htmlParts.push("</section>");
