@@ -66,11 +66,22 @@ program
     "Project directory name (creates in current directory if not specified)",
   )
   .option("--dry-run", "Validate and resolve without cloning")
+  .option(
+    "-m, --modules <list>",
+    "Comma-separated client-site-kit module ids",
+  )
+  .option("--config <path>", "Path to a client-site-kit JSON config file")
   .option("--json", "Print a stable JSON envelope to stdout")
   .action(
     (
       templateName: string,
-      options: { name?: string; dryRun?: boolean; json?: boolean },
+      options: {
+        name?: string;
+        dryRun?: boolean;
+        modules?: string;
+        config?: string;
+        json?: boolean;
+      },
       cmd: Command,
     ) => createProject(templateName, { ...options, json: jsonFrom(options, cmd) }, inlineRegistry),
   );
@@ -223,6 +234,9 @@ program.on("--help", () => {
   console.log("  $ qorrol --json list                   # Discover templates");
   console.log("  $ qorrol --json resolve saas-kit       # Resolve a template name to IDs");
   console.log("  $ qorrol create saas-kit --dry-run     # Preview a scaffold");
+  console.log(
+    "  $ qorrol create client-site-kit --modules square,support --config site.json --dry-run",
+  );
   console.log("  $ qorrol --json issues list --limit 20");
   console.log("  $ qorrol --json issues attention");
   console.log("  $ qorrol request issue view 12         # Raw gh read");

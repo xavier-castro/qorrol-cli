@@ -1,5 +1,10 @@
 import type { Template } from "../types/index.js";
 import type { TemplateRegistry } from "../registry/types.js";
+import type {
+  RawClientSiteConfig,
+  SetupChecklist,
+  SiteConfig,
+} from "../client-site-kit/index.js";
 
 /** Materializes template bytes into targetDir (git clone, fixture copy, etc.). */
 export type TemplateMaterializer = (
@@ -18,13 +23,19 @@ export interface ScaffoldInput {
   materialize?: TemplateMaterializer;
   /** Validate and resolve only — do not clone or rewrite package.json. */
   dryRun?: boolean;
+  /** Generator-specific options for the client-site-kit template. */
+  clientSiteKit?: {
+    selectedModules?: string[];
+    config?: RawClientSiteConfig;
+  };
 }
 
 export type ScaffoldFailureCode =
   | "template_not_found"
   | "invalid_project_name"
   | "target_directory_exists"
-  | "materialize_failed";
+  | "materialize_failed"
+  | "invalid_config";
 
 export type ScaffoldResult =
   | {
@@ -36,6 +47,9 @@ export type ScaffoldResult =
       renamedWranglers: number;
       warnedNonEmptyCwd: boolean;
       dryRun: boolean;
+      files?: string[];
+      checklist?: SetupChecklist;
+      config?: SiteConfig;
     }
   | {
       ok: false;

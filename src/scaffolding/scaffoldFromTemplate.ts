@@ -7,6 +7,8 @@ import {
   isDirectoryEmpty,
 } from "../utils/validation.js";
 import { rewriteWranglerNames } from "../utils/wrangler.js";
+import { planClientSiteKit, writeClientSiteKit } from "../client-site-kit/index.js";
+import type { ClientSiteKitPlan } from "../client-site-kit/index.js";
 import type {
   ScaffoldInput,
   ScaffoldProgress,
@@ -67,9 +69,33 @@ export async function scaffoldFromTemplate(
 
   onProgress?.({ phase: "validated", warnedNonEmptyCwd });
 
+  let clientSiteKitPlan: ClientSiteKitPlan | undefined;
+  if (template.generator === "client-site-kit") {
+    const rawConfig = input.clientSiteKit?.config;
+    try {
+      clientSiteKitPlan = planClientSiteKit({
+        siteName:
+          rawConfig?.site?.name ||
+          projectName ||
+          path.basename(targetDir),
+        slug: rawConfig?.site?.slug,
+        domain: rawConfig?.site?.domain,
+        selectedModules: input.clientSiteKit?.selectedModules,
+        config: rawConfig,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return {
+        ok: false,
+        code: "invalid_config",
+        message,
+      };
+    }
+  }
+
   if (input.dryRun) {
-    return {
-      ok: true,
+    const base = {
+      ok: true as const,
       template,
       targetDir,
       projectName,
@@ -78,9 +104,49 @@ export async function scaffoldFromTemplate(
       warnedNonEmptyCwd,
       dryRun: true,
     };
+    if (clientSiteKitPlan) {
+      return {
+        ...base,
+        files: clientSiteKitPlan.files.map((file) => file.path),
+        checklist: clientSiteKitPlan.checklist,
+        config: clientSiteKitPlan.config,
+      };
+    }
+    return base;
   }
 
   onProgress?.({ phase: "materialize" });
+  if (clientSiteKitPlan) {
+    try {
+      if (input.materialize) {
+        await input.materialize(template, targetDir);
+      } else {
+        await writeClientSiteKit(clientSiteKitPlan.files, targetDir);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return {
+        ok: false,
+        code: "materialize_failed",
+        message,
+      };
+    }
+
+    return {
+      ok: true,
+      template,
+      targetDir,
+      projectName,
+      renamedPackage: false,
+      renamedWranglers: 0,
+      warnedNonEmptyCwd,
+      dryRun: false,
+      files: clientSiteKitPlan.files.map((file) => file.path),
+      checklist: clientSiteKitPlan.checklist,
+      config: clientSiteKitPlan.config,
+    };
+  }
+
   try {
     await materialize(template, targetDir);
   } catch (error) {

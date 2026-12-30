@@ -23,6 +23,7 @@ qorrol --json list
 qorrol --json resolve saas-kit
 qorrol create saas-kit --name my-awesome-app --dry-run
 qorrol create saas-kit --name my-awesome-app
+qorrol create client-site-kit --name port-haus --modules square,support --config site.json --dry-run
 qorrol --json issues list --limit 20
 qorrol --json ps -e vite,watch
 ```
@@ -71,7 +72,7 @@ Command families:
 | `doctor` | version, checks, templates, github `{ tokenAvailable, source, ghAvailable }` |
 | `list` | `{ templates, count }` |
 | `resolve` | the template record (`name`, `description`, `repo`, `branch`, `category`) |
-| `create` | `{ template, targetDir, projectName, renamedPackage, dryRun, ... }` |
+| `create` | `{ template, targetDir, projectName, renamedPackage, dryRun, ... }` (client-site-kit adds `files`, `checklist`, `config`) |
 | `ps` | `{ processes: [{ pid, command }], count }` |
 | `issues.*` | issues, attention buckets, or the write preview |
 | `request` | `{ args, kind, body }` (`body` is parsed JSON when `gh` printed JSON) |
@@ -80,7 +81,7 @@ Command families:
 
 - **doctor** — Node, git, templates, `ps` platform support, optional `gh` + GitHub auth (`env` / `provider` / `missing`). Auth is not required.
 - **list** / **resolve** — discover and resolve curated templates.
-- **create** — clone a template (strips `.git`, optional `package.json` rename). `--dry-run` validates without writing.
+- **create** — clone a template (strips `.git`, optional `package.json` rename). `--dry-run` validates without writing. For `client-site-kit`, accepts `-m, --modules <list>` and `--config <path>`; files are generated locally, all approvals default false, and `--dry-run` writes nothing.
 - **ps** — macOS-only bounded snapshot. `-e/--exclude`, `-t/--timeout`.
 - **issues** — `list`, `view`, `attention`, `comment`, `label`, `close`. Writes accept `--dry-run`. Requires `gh` and a git checkout.
 - **request** — raw `gh` passthrough. Mutating verbs need `--write`.
@@ -97,6 +98,7 @@ The same building blocks are also exported as subpath imports for use in other N
 import { createGhIssueTrackerBundle } from "qorrol/issue-tracker";
 import { getRunningProcesses } from "qorrol/processes";
 import { attentionBuckets } from "qorrol/triage";
+import { planClientSiteKit, quoteOrder } from "qorrol/client-site-kit";
 ```
 
 ## Local development (npm link)
